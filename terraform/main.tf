@@ -418,18 +418,6 @@ resource "google_storage_bucket" "backups" {
 # Cloud Run - Backend
 ###############################################################################
 
-# VPC Access Connector pour accès Cloud SQL
-resource "google_vpc_access_connector" "main" {
-  name          = "mimo-vpc-connector"
-  region        = var.region
-  project       = var.project_id
-  network       = google_compute_network.main.name
-  ip_cidr_range = "10.8.0.0/28"
-  
-  min_instances = 2
-  max_instances = 3
-}
-
 # Accès aux secrets
 data "google_secret_manager_secret_version" "jwt_secret" {
   secret  = "jwt-secret"
@@ -444,10 +432,13 @@ resource "google_cloud_run_v2_service" "backend" {
   template {
     service_account = google_service_account.cloud_run.email
 
-    # VPC Access pour connexion Cloud SQL et Redis
+    # Direct VPC Egress pour connexion Cloud SQL (IP privée, sans VM connecteur)
     vpc_access {
-      connector = google_vpc_access_connector.main.id
-      egress    = "PRIVATE_RANGES_ONLY"
+      network_interfaces {
+        network    = google_compute_network.main.name
+        subnetwork = google_compute_subnetwork.main.name
+      }
+      egress = "PRIVATE_RANGES_ONLY"
     }
 
     scaling {
@@ -546,7 +537,7 @@ resource "google_cloud_run_v2_service" "backend" {
     google_project_iam_member.cloud_run_secret_accessor,
     google_project_iam_member.cloud_run_sql_client,
     google_sql_database_instance.main,
-    google_vpc_access_connector.main
+    google_compute_subnetwork.main
   ]
 }
 
