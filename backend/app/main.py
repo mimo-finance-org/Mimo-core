@@ -15,6 +15,7 @@ from app.api import (
     households,
     invitations,
     jobs,
+    mcp,
     notifications,
     projections,
     recurring_templates,
@@ -126,6 +127,9 @@ app.include_router(jobs.router, tags=["Jobs"])
 # Admin and scheduled endpoints
 app.include_router(admin.router, prefix=settings.API_V1_PREFIX, tags=["Admin"])
 app.include_router(backup.router, prefix=settings.API_V1_PREFIX, tags=["Scheduled"])
+
+# Read-only MCP Streamable HTTP endpoint (Meta Muse / Claude / agents)
+app.include_router(mcp.router, tags=["MCP"])
 
 
 @app.get("/")

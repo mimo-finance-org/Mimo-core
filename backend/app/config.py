@@ -58,6 +58,11 @@ class Settings(BaseSettings):
     ENABLE_BANKING_API_URL: str = "https://api.enablebanking.com"
     BANKING_REDIRECT_URL: str = "http://localhost:3000/accounts/bank-callback"
 
+    # MCP Read-Only Server (Meta Muse / Claude / agents externes)
+    MCP_API_TOKEN: str = ""  # Vide = /mcp désactivé (fail-closed)
+    MCP_USER_EMAIL: Optional[str] = None  # Compte Mimo exposé en lecture seule au serveur MCP
+    MCP_HOUSEHOLD_ID: Optional[str] = None  # Optionnel : override direct du household_id
+
     # Security
     BCRYPT_ROUNDS: int = 12  # Standard sécurisé OWASP (12 rounds)
     COOKIE_SECURE: bool = True
